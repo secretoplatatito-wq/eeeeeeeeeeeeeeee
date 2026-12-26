@@ -1,0 +1,176 @@
+/**
+ * Built-in COOLEXC presets with explicit capability requirements and reversibility notes.
+ */
+
+import { applyBindingMap, INPUT_PROFILE_PRESETS } from './inputLogic';
+import type { CoolexcState, PresetDefinition } from './types';
+
+export const BUILT_IN_PRESETS: PresetDefinition[] = [
+  {
+    id: 'smooth-camera',
+    name: 'Smooth Camera',
+    summary: 'Balanced 78° FOV with damped motion smoothing for cinematic movement.',
+    description: 'Applies gentle exponential camera smoothing and slightly wider FOV while preserving full default controls.',
+    requiredCapabilities: ['CAMERA.FOV', 'CAMERA.SMOOTHING', 'CAMERA.SENSITIVITY'],
+    reversible: true,
+    supportedEnvironment: 'Roblox Studio & compatible LocalScript experiences',
+    previewHighlights: ['78° FOV', '0.78 Smoothing', '0.85× Sensitivity'],
+    apply: (s: CoolexcState) => ({
+      camera: {
+        ...s.camera,
+        fov: 78,
+        baseFov: 78,
+        zoomLevel: 1,
+        smoothing: 0.78,
+        mouseSensitivity: 0.85,
+        scopeEnabled: false,
+      },
+      activePresetId: 'smooth-camera',
+    }),
+  },
+  {
+    id: 'precision-zoom',
+    name: 'Precision Zoom',
+    summary: 'Visual-only scope overlay with 2.5× zoom and lowered mouse sensitivity.',
+    description: 'Enables the refactored SniperScope visual reticle and optical FOV zoom without any targeting or aim assist.',
+    requiredCapabilities: ['CAMERA.FOV', 'CAMERA.SENSITIVITY', 'GUI.OVERLAY'],
+    reversible: true,
+    supportedEnvironment: 'Roblox Studio & controlled experiences',
+    previewHighlights: ['2.5× Zoom', 'Scope Overlay', '0.55× Sensitivity'],
+    apply: (s: CoolexcState) => ({
+      camera: {
+        ...s.camera,
+        zoomLevel: 2.5,
+        smoothing: 0.65,
+        mouseSensitivity: 0.55,
+        scopeEnabled: true,
+        showHud: true,
+      },
+      visuals: {
+        ...s.visuals,
+        crosshairStyle: 'dot',
+        scopeShowMagnification: true,
+      },
+      activePresetId: 'precision-zoom',
+    }),
+  },
+  {
+    id: 'personal-freecam',
+    name: 'Personal Freecam',
+    summary: 'Activates local freecam inspection with 82° FOV and smooth travel.',
+    description: 'Detaches the personal preview camera using P to toggle, active movement keys to glide, and R to reset instantly.',
+    requiredCapabilities: ['CAMERA.OFFSET', 'CAMERA.FOV', 'CAMERA.SMOOTHING', 'INPUT.BINDINGS'],
+    reversible: true,
+    supportedEnvironment: 'Roblox Studio / experiences granting camera control',
+    previewHighlights: ['Freecam Active', '82° FOV', 'Speed 1.4×'],
+    apply: (s: CoolexcState) => ({
+      camera: {
+        ...s.camera,
+        freecamEnabled: true,
+        freecamSpeed: 1.4,
+        fov: 82,
+        baseFov: 82,
+        smoothing: 0.82,
+        showHud: true,
+      },
+      activePresetId: 'personal-freecam',
+    }),
+  },
+  {
+    id: 'custom-controls',
+    name: 'Custom Controls',
+    summary: 'Right-hand OJKL directional bindings with U zoom modifier.',
+    description: 'Remaps local movement from WASD to O / J / K / L and adjusts zoom modifier to U with conflict checking.',
+    requiredCapabilities: ['INPUT.BINDINGS', 'INPUT.DISPLAY'],
+    reversible: true,
+    supportedEnvironment: 'Local input layer (may be overridden by game scripts)',
+    previewHighlights: ['O/J/L/K Move', 'U Zoom Mod', 'Prompts Shown'],
+    apply: (s: CoolexcState) => ({
+      input: {
+        ...s.input,
+        bindings: applyBindingMap(s.input.bindings, INPUT_PROFILE_PRESETS.ojkl.map),
+        activeInputProfileName: 'Right-Hand (OJKL)',
+        showKeyPrompts: true,
+      },
+      activePresetId: 'custom-controls',
+    }),
+  },
+  {
+    id: 'minimal-hud',
+    name: 'Minimal HUD',
+    summary: 'Clean viewport with subtle crosshair dot and low-profile HUD.',
+    description: 'Reduces visual distractions to a small dot crosshair and muted personal overlay transparency.',
+    requiredCapabilities: ['GUI.HUD', 'GUI.CROSSHAIR'],
+    reversible: true,
+    supportedEnvironment: 'All COOLEXC-compatible environments',
+    previewHighlights: ['HUD Hidden', 'Dot Crosshair', 'No Vignette'],
+    apply: (s: CoolexcState) => ({
+      camera: {
+        ...s.camera,
+        showHud: false,
+        scopeEnabled: false,
+      },
+      visuals: {
+        ...s.visuals,
+        hudVisible: false,
+        hudOpacity: 0.45,
+        crosshairStyle: 'dot',
+        crosshairSize: 4,
+        crosshairOpacity: 0.72,
+      },
+      activePresetId: 'minimal-hud',
+    }),
+  },
+  {
+    id: 'performance-monitor',
+    name: 'Performance Monitor',
+    summary: 'Low-overhead POTATO profile with live frame-time diagnostics.',
+    description: 'Disables optional interface animations while keeping the real-time RenderStepped frame-time graph active.',
+    requiredCapabilities: ['PERFORMANCE.MONITOR', 'PERFORMANCE.FRAMETIME', 'PERFORMANCE.DIAGNOSTICS'],
+    reversible: true,
+    supportedEnvironment: 'Windows Desktop, Android, Roblox Studio',
+    previewHighlights: ['POTATO Profile', 'Graph Enabled', 'Reduced Motion'],
+    apply: (s: CoolexcState) => ({
+      performance: {
+        ...s.performance,
+        profile: 'POTATO',
+        showFrameGraph: true,
+        sampleWindow: 120,
+      },
+      visuals: {
+        ...s.visuals,
+        reducedMotion: true,
+      },
+      activePresetId: 'performance-monitor',
+    }),
+  },
+  {
+    id: 'accessibility-controls',
+    name: 'Accessibility Controls',
+    summary: 'Larger text, scaled controls, higher contrast crosshair, and arrow bindings.',
+    description: 'Optimizes readability and reach with 115% UI scale, large text, crisp bracket crosshair, and Arrow navigation.',
+    requiredCapabilities: ['GUI.SCALE', 'GUI.CROSSHAIR', 'INPUT.BINDINGS', 'INPUT.DISPLAY'],
+    reversible: true,
+    supportedEnvironment: 'Windows Desktop, Android Touch, Roblox Studio',
+    previewHighlights: ['115% UI Scale', 'Large Text', 'Arrow Keys'],
+    apply: (s: CoolexcState) => ({
+      input: {
+        ...s.input,
+        bindings: applyBindingMap(s.input.bindings, INPUT_PROFILE_PRESETS.arrows.map),
+        activeInputProfileName: 'Arrow Navigation',
+        showKeyPrompts: true,
+      },
+      visuals: {
+        ...s.visuals,
+        uiScale: 1.15,
+        textSize: 'large',
+        crosshairStyle: 'brackets',
+        crosshairSize: 14,
+        crosshairThickness: 2,
+        crosshairColor: '#e9d5ff',
+        reducedMotion: true,
+      },
+      activePresetId: 'accessibility-controls',
+    }),
+  },
+];

@@ -1,0 +1,6 @@
+{
+  "name": "COOLEXC",
+  "description": "Controlled Roblox client customization environment for reversible camera controls, input mapping, visual overlays, performance telemetry, and capability-gated Luau utilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
