@@ -580,20 +580,25 @@ return SafetySystem
     id: 'gh-windows',
     filename: 'build-windows.yml',
     category: 'CI Workflow',
-    environment: 'GitHub Actions (Windows Desktop)',
-    description: 'GitHub Actions workflow template to build and upload the Windows companion artifact.',
-    generate: () => `# COOLEXC — Windows Desktop CI Build Workflow (.github/workflows/build-windows.yml)
-# NOTE: This workflow file is provided as source configuration. Verify builds in your GitHub repo.
-name: Build COOLEXC Windows
+    environment: 'GitHub Actions (Windows Portable .exe)',
+    description: 'GitHub Actions workflow compiling COOLEXC-1.0.0.exe on windows-latest and publishing it to Releases and Artifacts.',
+    generate: () => `name: Build COOLEXC Windows EXE
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build-windows:
+  build-windows-exe:
     runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -615,11 +620,31 @@ jobs:
       - name: Build production web bundle
         run: npm run build
 
-      - name: Upload built bundle artifact
+      - name: Install Electron packager
+        run: npm install --no-audit --no-fund --no-save electron electron-builder
+
+      - name: Build Windows portable executable (.exe)
+        shell: pwsh
+        run: |
+          $electronVer = node -p "require('./node_modules/electron/package.json').version"
+          npx electron-builder --win portable --x64 --publish never --config electron-builder.yml "-c.electronVersion=$electronVer"
+
+      - name: Upload Windows .exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: coolexc-windows-web-bundle
-          path: dist/
+          name: COOLEXC-Windows-EXE
+          path: release/*.exe
+          if-no-files-found: error
+
+      - name: Publish downloadable GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-windows
+          name: COOLEXC Windows (.exe)
+          body: "Automated portable Windows executable build of COOLEXC."
+          files: release/*.exe
+          make_latest: 'true'
 `,
   },
   {

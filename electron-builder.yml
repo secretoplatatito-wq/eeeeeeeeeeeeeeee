@@ -1,0 +1,20 @@
+appId: com.coolexc.desktop
+productName: COOLEXC
+asar: true
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+extraMetadata:
+  main: electron/main.cjs
+  description: Controlled Roblox client customization environment
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  signAndEditExecutable: false
+portable:
+  artifactName: COOLEXC-${version}.exe

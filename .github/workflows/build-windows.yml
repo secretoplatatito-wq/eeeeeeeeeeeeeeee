@@ -1,4 +1,4 @@
-name: Build COOLEXC
+name: Build COOLEXC Windows EXE
 
 on:
   push:
@@ -7,9 +7,14 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  verify-and-build:
+  build-windows-exe:
     runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,11 +33,33 @@ jobs:
       - name: Run logic unit tests
         run: npm test
 
-      - name: Build production bundle
+      - name: Build production web bundle
         run: npm run build
 
-      - name: Upload built bundle artifact
+      - name: Install Electron packager
+        run: npm install --no-audit --no-fund --no-save electron electron-builder
+
+      - name: Build Windows portable executable (.exe)
+        shell: pwsh
+        run: |
+          $electronVer = node -p "require('./node_modules/electron/package.json').version"
+          Write-Host "Packaging COOLEXC with Electron $electronVer"
+          npx electron-builder --win portable --x64 --publish never --config electron-builder.yml "-c.electronVersion=$electronVer"
+          Get-ChildItem -Path release -Filter "*.exe" | Format-Table Name, Length
+
+      - name: Upload Windows .exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: coolexc-windows-web-bundle
-          path: dist/
+          name: COOLEXC-Windows-EXE
+          path: release/*.exe
+          if-no-files-found: error
+
+      - name: Publish downloadable GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-windows
+          name: COOLEXC Windows (.exe)
+          body: "Automated portable Windows executable build of COOLEXC. Download `COOLEXC-1.0.0.exe` below."
+          files: release/*.exe
+          make_latest: 'true'

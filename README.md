@@ -11,7 +11,14 @@ COOLEXC is **not** an exploit executor. It does not inject into the protected Ro
 - `roblox/shared/` — Standalone Luau modules (`PermissionManager`, `CameraEngine`, `InputEngine`, `PerformanceEngine`, `SafetySystem`)
 - `roblox/client/` — Refactored visual-only `SniperScopeOverlay.client.luau` LocalScript
 - `default.project.json` — Rojo configuration syncing `roblox/` into Roblox Studio
-- `.github/workflows/build-windows.yml` — Automated GitHub Actions workflow running type checks, unit tests, and production bundle builds on `windows-latest`
+- `.github/workflows/build-windows.yml` — Automated GitHub Actions workflow compiling a portable Windows executable (`COOLEXC-1.0.0.exe`) via Electron on `windows-latest`, uploading it as an artifact, and publishing it to GitHub Releases
+
+## Download Windows `.exe`
+
+Every push to `main` (or manual run from the **Actions** tab) triggers `.github/workflows/build-windows.yml` and produces a portable single-file **`COOLEXC-1.0.0.exe`**:
+
+- **GitHub Releases**: Open your repo's **Releases** page → **COOLEXC Windows (.exe)** → download `COOLEXC-1.0.0.exe`.
+- **Actions Artifacts**: Open **Actions** → latest **Build COOLEXC Windows EXE** run → **Artifacts** → download `COOLEXC-Windows-EXE`.
 
 ## Local Development
 
@@ -41,4 +48,4 @@ Connect from Roblox Studio using the Rojo plugin to sync `COOLEXC` modules into 
 - **Supported environments**: Designed for Roblox Studio plugins, Rojo-synced development places, and experiences you control. Arbitrary injection into live third-party Roblox games is intentionally excluded.
 - **Frame interpolation**: Luau cannot synthesize new rendered GPU frames to raise true engine FPS. `PerformanceEngine.luau` instead provides real `RunService.RenderStepped` frame-time profiling and delta-aware camera smoothing.
 - **Excluded reference script logic**: `findBestTarget()`, `isValidTarget()`, `lockedTarget`, `AimAssistRadius`, `AimAssistStrength`, nearby transparency manipulation, world-part scanning, excessive camera offsets, and unnecessary streaming requests are excluded by design.
-- **Native builds**: `.github/workflows/build-windows.yml` builds and uploads the web bundle artifact on GitHub Actions. Native Android APK compilation requires adding a Gradle wrapper and Kotlin project under `android/`.
+- **Native builds**: `.github/workflows/build-windows.yml` builds and publishes the portable Windows `.exe` via GitHub Actions on `windows-latest` (it is unsigned, so Windows SmartScreen may show a prompt on first launch). Native Android APK compilation requires adding a Gradle wrapper and Kotlin project under `android/`.
