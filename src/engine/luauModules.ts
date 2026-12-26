@@ -604,10 +604,13 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
+
+      - name: Run type check
+        run: npm run lint
 
       - name: Run logic unit tests
-        run: npx tsx --test src/engine/*.test.ts
+        run: npm test
 
       - name: Build production web bundle
         run: npm run build
